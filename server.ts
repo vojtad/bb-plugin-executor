@@ -6,7 +6,7 @@
 import type { BbPluginApi, PluginAgentToolContext, PluginAgentToolResult } from "@get-bb/plugin-sdk";
 import { EXECUTOR_CHANGED, type ExecutorState, rpcContract } from "./contract.js";
 import { createApprovals } from "./src/approvals.js";
-import { createExecutorClient, endpointUrl, fetchExecutor } from "./src/executor.js";
+import { CALL_TIMEOUT_MS, createExecutorClient, endpointUrl, fetchExecutor } from "./src/executor.js";
 import { discoverWith } from "./src/oauth/discovery.js";
 import { createOAuthFlow, isUnauthorized } from "./src/oauth/flow.js";
 import { quietLogger, warnQuietly } from "./src/server/log.js";
@@ -218,6 +218,10 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
       store.addRule(trimmed);
     }),
     delete_rule: ({ pattern }) => mutate(() => { store.deleteRule(pattern); }),
+    execute: ({ code }) => client.callTool("execute", { code }, {
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+      decide: async (pending) => approvals.answerWithoutPrompt(pending),
+    }),
   });
 
   bb.cli.register({

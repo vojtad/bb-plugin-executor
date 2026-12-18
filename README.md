@@ -28,6 +28,10 @@ A rule is an `app.tool` name such as `gmail.send`, or a prefix ending in `*`
 such as `gmail.*`. Questions a tool asks for itself always go to you, even
 with Approve all on.
 
+Other plugins can run an `execute` program through the plugin's `execute`
+RPC. Nothing prompts there: an action that needs approval runs only under
+Approve all or a rule, and is declined otherwise.
+
 A prompt left unanswered for three minutes counts as cancelled. Executor's
 other approval modes, where these rules are not used, are described in
 [docs/setup.md](docs/setup.md#approval-modes).

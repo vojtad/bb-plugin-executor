@@ -42,7 +42,7 @@ const APPROVAL = {
   expiresAt: 0,
 };
 
-async function run(paused: Record<string, unknown>, options: { rules?: string[]; approveAll?: boolean; reply?: unknown }) {
+async function run(paused: Record<string, unknown>, options: { rules?: string[]; approveAll?: boolean; reply?: unknown; noPrompt?: boolean }) {
   const executor = fakeExecutor(paused);
   const rules = [...(options.rules ?? [])];
   const requestInput = vi.fn(async (_request: PluginInteractionRequest) =>
@@ -56,7 +56,8 @@ async function run(paused: Record<string, unknown>, options: { rules?: string[];
   const ctx = { threadId: "thr_1", signal: new AbortController().signal };
   const result = await executor.client.callTool("call", { calls: [] }, {
     signal: ctx.signal,
-    decide: (pending) => approvals.answer(pending, ctx),
+    decide: async (pending) =>
+      options.noPrompt ? approvals.answerWithoutPrompt(pending) : approvals.answer(pending, ctx),
   });
   return { result, answers: executor.answers, requestInput, rules };
 }
@@ -82,6 +83,14 @@ describe("Executor approvals", () => {
     const { answers, result } = await run(APPROVAL, {});
     expect(answers).toEqual([{ action: "decline" }]);
     expect(result.content).toEqual([{ type: "text", text: "not sent" }]);
+  });
+
+  it("without a prompt, runs what a rule covers and declines the rest", async () => {
+    const covered = await run(APPROVAL, { rules: ["gmail.*"], noPrompt: true });
+    expect(covered.answers).toEqual([{ action: "accept", content: {} }]);
+    const uncovered = await run(APPROVAL, { noPrompt: true });
+    expect(uncovered.answers).toEqual([{ action: "decline" }]);
+    expect(uncovered.requestInput).not.toHaveBeenCalled();
   });
 
   it("never auto-approves a question a tool asks, even with Approve all on", async () => {
