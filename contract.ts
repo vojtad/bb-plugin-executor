@@ -87,6 +87,15 @@ export const rpcContract = defineRpcContract({
   set_approve_all: { input: z.object({ enabled: z.boolean() }), output: ok },
   add_rule: { input: z.object({ pattern: z.string() }), output: ok },
   delete_rule: { input: z.object({ pattern: z.string() }), output: ok },
+  /**
+   * Runs an Executor `execute` program for another plugin. Nobody is asked:
+   * in model mode an action that needs approval runs only under Approve all or
+   * a rule; in native and browser mode it is declined.
+   */
+  execute: {
+    input: z.object({ code: z.string() }),
+    output: z.object({ content: z.array(z.unknown()), isError: z.boolean() }),
+  },
 });
 export type ExecutorRpcContract = typeof rpcContract;
 

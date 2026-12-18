@@ -271,7 +271,7 @@ export function createExecutorClient(deps: ExecutorClientDeps): ExecutorClient {
           result = await call(RESUME_TOOL, { requestId: pending.requestId });
         } else {
           return {
-            content: [{ type: "text", text: "The user did not answer Executor's approval page, so the call did not continue." }],
+            content: [{ type: "text", text: "Executor's approval page was not answered, so the call did not continue." }],
             isError: true,
           };
         }

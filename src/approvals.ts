@@ -88,6 +88,8 @@ function shorten(text: string, max: number): string {
 
 export interface Approvals {
   answer(pending: Pending, ctx: { threadId: string; signal: AbortSignal }): Promise<Response>;
+  /** For calls with no thread to prompt in: accepts what the rules cover, declines the rest. */
+  answerWithoutPrompt(pending: Pending): Response;
 }
 
 export function createApprovals(deps: {
@@ -155,5 +157,6 @@ export function createApprovals(deps: {
       return enqueue(ctx.threadId, () =>
         autoApproved(pending.tool) ? Promise.resolve(ACCEPT) : prompt(pending, ctx));
     },
+    answerWithoutPrompt: (pending) => (autoApproved(pending.tool) ? ACCEPT : { action: "decline" }),
   };
 }
